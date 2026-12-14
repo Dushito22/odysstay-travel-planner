@@ -53,7 +53,7 @@ function startParams(): { mode: Mode; only?: string | undefined; lang: "ru" | "e
     else if (sp === "where" || sp === "price" || sp === "app") mode = sp;
   }
   if (!["price", "where", "app"].includes(mode)) mode = "price";
-  const lc = q.get("lang") ?? wa?.initDataUnsafe.user?.language_code ?? "ru";
+  const lc = q.get("lang") ?? "en";
   return { mode, only, lang: lc.startsWith("en") ? "en" : "ru" };
 }
 

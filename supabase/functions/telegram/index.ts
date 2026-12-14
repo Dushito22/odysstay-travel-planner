@@ -213,7 +213,7 @@ Deno.serve(async (req) => {
     const dealId = cb.data.slice(3), chatId0 = cb.message.chat.id as number;
     const { data: ch } = await adm.from("telegram_chats").select("user_id, lang").eq("chat_id", chatId0).maybeSingle();
     const { data: deal } = await adm.from("deals").select("user_id").eq("id", dealId).maybeSingle();
-    const ru = (ch?.lang ?? "ru") === "ru";
+    const ru = ch?.lang === "ru";
     if (!ch?.user_id || !deal || deal.user_id !== ch.user_id) {
       await tg("answerCallbackQuery", { callback_query_id: cb.id, text: ru ? "Это не ваша сделка" : "Not your deal" });
       return new Response("ok");
@@ -235,7 +235,7 @@ Deno.serve(async (req) => {
     const adm = adminClient();
     const id = cb.message.chat.id as number;
     const { data: c } = await adm.from("telegram_chats").select("lang").eq("chat_id", id).maybeSingle();
-    const gl = c?.lang === "en" ? "en" : "ru";
+    const gl = c?.lang === "ru" ? "ru" : "en";
     await setName(adm, id, cb.from?.first_name);
     if (cb.data === "g:top") { await tg("deleteMessage", { chat_id: id, message_id: cb.message.message_id }); await top(adm, tg as never, id, gl); }
     else if (cb.data === "g:end") await endGame(adm, tg as never, id, gl);
@@ -249,7 +249,7 @@ Deno.serve(async (req) => {
       if (await siteQuery(adm, tg as never, update.widget_query)) return new Response("ok");
       await widgetQuery(adm, tg as never, update.widget_query, async (id) => {
         const { data: c } = await adm.from("telegram_chats").select("lang").eq("chat_id", id).maybeSingle();
-        return c?.lang === "en" ? "en" : "ru";
+        return c?.lang === "ru" ? "ru" : "en";
       });
     } catch (e) { console.error("widget", e); }
     return new Response("ok");
@@ -260,7 +260,7 @@ Deno.serve(async (req) => {
   const admin = adminClient();
 
   const { data: chat } = await admin.from("telegram_chats").select("*").eq("chat_id", chatId).maybeSingle();
-  let lang = chat?.lang ?? (String(msg.from?.language_code ?? "").startsWith("ru") ? "ru" : "en");
+  let lang = chat?.lang ?? "en";
   let voiceMode = chat?.voice ?? false;
   const history: Hist = Array.isArray(chat?.history) ? chat.history : [];
   const day = new Date().toISOString().slice(0, 10);
